@@ -1,0 +1,97 @@
+"use client";
+
+import React, { useState, useRef, useEffect } from "react";
+import { Plus, Keyboard } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { TaskCategory, useTaskStore } from "@/store/useTaskStore";
+
+interface TaskFormProps {
+  activeCategory: TaskCategory;
+}
+
+export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
+  const [title, setTitle] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<TaskCategory>(activeCategory);
+  const addTask = useTaskStore((state) => state.addTask);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Sync selected category when active category tab changes
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedCategory(activeCategory);
+    inputRef.current?.focus();
+  }, [activeCategory]);
+
+  // Global keyboard shortcut (Alt + N) to focus input
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+
+    addTask(title, selectedCategory);
+    setTitle("");
+    inputRef.current?.focus();
+  };
+
+  const getPlaceholder = () => {
+    switch (selectedCategory) {
+      case "short":
+        return "Add a short-term / daily task... (e.g. Read 10 pages)";
+      case "medium":
+        return "Add a medium-term / weekly task... (e.g. Complete project proposal)";
+      case "long":
+        return "Add a long-term goal... (e.g. Learn a new language)";
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="relative group w-full">
+      <div className="relative flex items-center gap-2">
+        <select
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value as TaskCategory)}
+          className="absolute left-2 z-10 h-10 w-28 bg-slate-900 border border-slate-800 text-slate-300 text-xs rounded-xl px-3 outline-none focus:ring-1 focus:ring-indigo-500/50 appearance-none cursor-pointer"
+        >
+          <option value="short">Short Term</option>
+          <option value="medium">Medium Term</option>
+          <option value="long">Long Term</option>
+        </select>
+        <Input
+          ref={inputRef}
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder={getPlaceholder()}
+          maxLength={100}
+          className="w-full h-14 pl-[125px] pr-32 bg-slate-900/60 border-slate-800 text-slate-100 placeholder:text-slate-500 rounded-2xl focus-visible:ring-2 focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500/50 transition-all duration-300 backdrop-blur-sm shadow-inner"
+        />
+        <div className="absolute right-2 flex items-center gap-2">
+          {/* Keyboard shortcut hint - hidden on mobile */}
+          <span className="hidden md:flex items-center gap-1 px-2 py-1 bg-slate-950 border border-slate-800 rounded-lg text-[10px] font-mono text-slate-400 group-focus-within:opacity-100 opacity-60 transition-opacity">
+            <Keyboard className="w-3 height-3" />
+            <span>Alt+N</span>
+          </span>
+          <Button
+            type="submit"
+            disabled={!title.trim()}
+            className="h-10 px-4 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:opacity-50 text-white rounded-xl shadow-lg shadow-indigo-500/20 active:scale-95 transition-all duration-200 font-medium"
+          >
+            <Plus className="w-4 h-4 mr-1.5 stroke-[2.5]" />
+            <span>Add</span>
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+};
