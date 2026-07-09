@@ -57,39 +57,41 @@ export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
 
   return (
     <form onSubmit={handleSubmit} className="relative group w-full">
-      <div className="relative flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
         <select
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value as TaskCategory)}
-          className="absolute left-2 z-10 h-10 w-28 bg-slate-900 border border-slate-800 text-slate-300 text-xs rounded-xl px-3 outline-none focus:ring-1 focus:ring-indigo-500/50 appearance-none cursor-pointer"
+          className="h-12 sm:h-14 w-full sm:w-32 bg-slate-900 border border-slate-800 text-slate-300 text-sm sm:text-xs rounded-xl sm:rounded-2xl px-3 outline-none focus:ring-1 focus:ring-indigo-500/50 appearance-none cursor-pointer shrink-0"
         >
           <option value="short">Short Term</option>
           <option value="medium">Medium Term</option>
           <option value="long">Long Term</option>
         </select>
-        <Input
-          ref={inputRef}
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder={getPlaceholder()}
-          maxLength={100}
-          className="w-full h-14 pl-[125px] pr-32 bg-slate-900/60 border-slate-800 text-slate-100 placeholder:text-slate-500 rounded-2xl focus-visible:ring-2 focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500/50 transition-all duration-300 backdrop-blur-sm shadow-inner"
-        />
-        <div className="absolute right-2 flex items-center gap-2">
-          {/* Keyboard shortcut hint - hidden on mobile */}
-          <span className="hidden md:flex items-center gap-1 px-2 py-1 bg-slate-950 border border-slate-800 rounded-lg text-[10px] font-mono text-slate-400 group-focus-within:opacity-100 opacity-60 transition-opacity">
-            <Keyboard className="w-3 height-3" />
-            <span>Alt+N</span>
-          </span>
-          <Button
-            type="submit"
-            disabled={!title.trim()}
-            className="h-10 px-4 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:opacity-50 text-white rounded-xl shadow-lg shadow-indigo-500/20 active:scale-95 transition-all duration-200 font-medium"
-          >
-            <Plus className="w-4 h-4 mr-1.5 stroke-[2.5]" />
-            <span>Add</span>
-          </Button>
+        <div className="relative flex-1">
+          <Input
+            ref={inputRef}
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={getPlaceholder()}
+            maxLength={100}
+            className="w-full h-12 sm:h-14 pl-4 pr-[80px] sm:pr-32 bg-slate-900/60 border-slate-800 text-slate-100 placeholder:text-slate-500 rounded-xl sm:rounded-2xl focus-visible:ring-2 focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500/50 transition-all duration-300 backdrop-blur-sm shadow-inner text-sm sm:text-base"
+          />
+          <div className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
+            {/* Keyboard shortcut hint - hidden on mobile */}
+            <span className="hidden md:flex items-center gap-1 px-2 py-1 bg-slate-950 border border-slate-800 rounded-lg text-[10px] font-mono text-slate-400 group-focus-within:opacity-100 opacity-60 transition-opacity">
+              <Keyboard className="w-3 h-3" />
+              <span>Alt+N</span>
+            </span>
+            <Button
+              type="submit"
+              disabled={!title.trim()}
+              className="h-9 sm:h-10 px-3 sm:px-4 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:opacity-50 text-white rounded-lg sm:rounded-xl shadow-lg shadow-indigo-500/20 active:scale-95 transition-all duration-200 font-medium"
+            >
+              <Plus className="w-4 h-4 sm:mr-1.5 stroke-[2.5]" />
+              <span className="hidden sm:inline">Add</span>
+            </Button>
+          </div>
         </div>
       </div>
     </form>

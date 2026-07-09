@@ -76,25 +76,25 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
       className={cn(
-        "flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/40 border border-slate-900/60 hover:border-slate-800/80 hover:bg-slate-900/60 transition-all duration-300 group shadow-sm backdrop-blur-[2px]",
+        "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-900/40 border border-slate-900/60 hover:border-slate-800/80 hover:bg-slate-900/60 transition-all duration-300 group shadow-sm backdrop-blur-[2px]",
         task.completed && "bg-slate-950/20 border-slate-950/50"
       )}
     >
-      <div className="flex items-center gap-3.5 flex-1 min-w-0">
+      <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 w-full sm:flex-1 min-w-0">
         {/* Animated custom Checkbox area */}
-        <div className="relative flex items-center justify-center">
+        <div className="relative flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
           <Checkbox
             checked={task.completed}
             onCheckedChange={() => toggleTask(task.id)}
             className={cn(
-              "w-6 h-6 rounded-lg border-2 border-slate-700 data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-indigo-500 data-[state=checked]:to-violet-600 data-[state=checked]:border-transparent transition-all duration-300",
+              "w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg border-2 border-slate-700 data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-indigo-500 data-[state=checked]:to-violet-600 data-[state=checked]:border-transparent transition-all duration-300",
               "hover:border-indigo-500/50 focus-visible:ring-indigo-500/30"
             )}
           />
         </div>
 
         {/* Task title / Edit Field */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 w-full">
           {isEditing ? (
             <Input
               ref={editInputRef}
@@ -104,13 +104,13 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
               onBlur={handleSave}
               onKeyDown={handleKeyDown}
               maxLength={100}
-              className="h-8 px-2 py-1 bg-slate-950 border-slate-800 text-slate-100 rounded-lg text-sm focus-visible:ring-1 focus-visible:ring-indigo-500/50"
+              className="h-7 sm:h-8 px-2 py-1 bg-slate-950 border-slate-800 text-slate-100 rounded-lg text-xs sm:text-sm focus-visible:ring-1 focus-visible:ring-indigo-500/50"
             />
           ) : (
             <span
               onDoubleClick={() => !task.completed && setIsEditing(true)}
               className={cn(
-                "block text-sm font-medium text-slate-200 truncate cursor-pointer transition-all duration-300 select-none",
+                "block text-sm sm:text-base font-medium text-slate-200 truncate cursor-pointer transition-all duration-300 select-none",
                 task.completed && "text-slate-500 line-through decoration-slate-600/80"
               )}
             >
@@ -119,7 +119,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
           )}
 
           {/* Time/Meta display */}
-          <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 select-none">
+          <div className="flex items-center gap-1.5 mt-1 text-[10px] sm:text-[11px] text-slate-500 select-none">
             {task.completed ? (
               <>
                 <Check className="w-3 h-3 text-emerald-500" />
@@ -136,7 +136,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
       </div>
 
       {/* Actions (Edit / Delete / Move) */}
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+      <div className="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 self-end sm:self-auto shrink-0 mt-2 sm:mt-0">
         {!task.completed && !isEditing && (
           <>
             <div className="relative group/move">
@@ -153,7 +153,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 rounded-lg text-slate-500 hover:text-sky-400 hover:bg-slate-800/40 pointer-events-none relative z-0"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-slate-500 hover:text-sky-400 hover:bg-slate-800/40 pointer-events-none relative z-0"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
               </Button>
@@ -162,7 +162,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
               variant="ghost"
               size="icon"
               onClick={() => setIsEditing(true)}
-              className="w-8 h-8 rounded-lg text-slate-500 hover:text-indigo-400 hover:bg-slate-800/40"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-slate-500 hover:text-indigo-400 hover:bg-slate-800/40"
             >
               <Edit2 className="w-3.5 h-3.5" />
             </Button>
@@ -172,7 +172,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
           variant="ghost"
           size="icon"
           onClick={() => deleteTask(task.id)}
-          className="w-8 h-8 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10"
+          className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </Button>

@@ -114,36 +114,36 @@ export const TodoDashboard: React.FC = () => {
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-violet-500/10 rounded-full blur-[120px] pointer-events-none" />
 
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4 md:px-6 pt-10 flex flex-col gap-8 relative z-10">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 pt-6 md:px-6 md:pt-10 flex flex-col gap-6 md:gap-8 relative z-10">
         
         {/* Header Branding */}
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-3 md:gap-3.5">
             {/* Catchy Horizon icon */}
-            <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden relative group">
+            <div className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden relative group shrink-0">
               <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 via-violet-600 to-pink-500 opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
-              <svg className="w-7 h-7 relative z-10 text-indigo-400" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg className="w-6 h-6 md:w-7 md:h-7 relative z-10 text-indigo-400" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="256" cy="220" r="100" fill="currentColor" opacity="0.8" />
                 <rect x="100" y="320" width="312" height="16" rx="8" fill="currentColor" />
                 <rect x="150" y="352" width="212" height="12" rx="6" fill="currentColor" opacity="0.6" />
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight bg-gradient-to-r from-slate-100 via-slate-100 to-indigo-300 bg-clip-text text-transparent sm:text-3xl">
+              <h1 className="text-xl md:text-2xl font-black tracking-tight bg-gradient-to-r from-slate-100 via-slate-100 to-indigo-300 bg-clip-text text-transparent sm:text-3xl">
                 TASK HORIZON
               </h1>
-              <p className="text-xs text-slate-400 font-medium tracking-wide">
+              <p className="text-[10px] md:text-xs text-slate-400 font-medium tracking-wide">
                 PERSISTENT &middot; OFFLINE &middot; THREE HORIZONS
               </p>
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 relative">
+          <div className="flex items-center gap-2 self-start md:self-auto ml-[52px] md:ml-0 bg-slate-900/50 px-2.5 py-1 rounded-full border border-slate-800/60">
+            <span className="flex h-1.5 w-1.5 md:h-2 md:w-2 relative shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 md:h-2 md:w-2 bg-emerald-500"></span>
             </span>
-            <span className="text-xs font-mono font-bold text-slate-400">PWA Active (Offline Ready)</span>
+            <span className="text-[10px] md:text-xs font-mono font-bold text-slate-400">PWA Active</span>
           </div>
         </header>
 
@@ -164,32 +164,34 @@ export const TodoDashboard: React.FC = () => {
               <TabsTrigger
                 value="short"
                 className={cn(
-                  "rounded-xl font-bold text-sm h-full transition-all duration-300 cursor-pointer",
+                  "rounded-xl font-bold text-xs md:text-sm h-full transition-all duration-300 cursor-pointer flex-col md:flex-row gap-1 md:gap-0",
                   "data-[state=active]:bg-sky-500/15 data-[state=active]:text-sky-400"
                 )}
               >
-                <Zap className="w-4 h-4 mr-2" />
-                Short (Daily)
+                <Zap className="w-4 h-4 md:mr-2" />
+                <span className="md:inline">Short</span>
+                <span className="hidden md:inline ml-1">(Daily)</span>
               </TabsTrigger>
               <TabsTrigger
                 value="medium"
                 className={cn(
-                  "rounded-xl font-bold text-sm h-full transition-all duration-300 cursor-pointer",
+                  "rounded-xl font-bold text-xs md:text-sm h-full transition-all duration-300 cursor-pointer flex-col md:flex-row gap-1 md:gap-0",
                   "data-[state=active]:bg-indigo-500/15 data-[state=active]:text-indigo-400"
                 )}
               >
-                <Layers className="w-4 h-4 mr-2" />
-                Medium (Weekly)
+                <Layers className="w-4 h-4 md:mr-2" />
+                <span className="md:inline">Medium</span>
+                <span className="hidden md:inline ml-1">(Weekly)</span>
               </TabsTrigger>
               <TabsTrigger
                 value="long"
                 className={cn(
-                  "rounded-xl font-bold text-sm h-full transition-all duration-300 cursor-pointer",
+                  "rounded-xl font-bold text-xs md:text-sm h-full transition-all duration-300 cursor-pointer flex-col md:flex-row gap-1 md:gap-0",
                   "data-[state=active]:bg-pink-500/15 data-[state=active]:text-pink-400"
                 )}
               >
-                <Target className="w-4 h-4 mr-2" />
-                Long Term
+                <Target className="w-4 h-4 md:mr-2" />
+                <span>Long Term</span>
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -202,8 +204,8 @@ export const TodoDashboard: React.FC = () => {
         <div className="flex flex-col gap-4">
           
           {/* Subheader Filters & Clear Actions */}
-          <div className="flex items-center justify-between gap-4 py-1.5 border-b border-slate-900">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-900 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1 shrink-0">
               {[
                 { type: "all", label: "All" },
                 { type: "active", label: "Active" },
@@ -213,7 +215,7 @@ export const TodoDashboard: React.FC = () => {
                   key={btn.type}
                   onClick={() => setFilter(btn.type as FilterType)}
                   className={cn(
-                    "px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer",
+                    "px-3 md:px-3.5 py-1.5 text-[11px] md:text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer",
                     filter === btn.type
                       ? "bg-slate-900 text-indigo-400 border border-slate-800 shadow-sm"
                       : "text-slate-400 hover:text-slate-200"
@@ -229,10 +231,11 @@ export const TodoDashboard: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => clearCompleted(activeTab)}
-                className="text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 font-bold px-3 h-8 rounded-lg cursor-pointer"
+                className="text-[11px] md:text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 font-bold px-2 md:px-3 h-8 rounded-lg cursor-pointer shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5 mr-1" />
-                Clear Completed
+                <span className="hidden sm:inline">Clear Completed</span>
+                <span className="sm:hidden">Clear</span>
               </Button>
             )}
           </div>
