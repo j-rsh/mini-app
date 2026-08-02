@@ -93,7 +93,7 @@ export const TodoDashboard: React.FC = () => {
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-sky-500/8 dark:bg-sky-500/10 rounded-full blur-[120px] pointer-events-none" />
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-4 pt-5 md:px-6 md:pt-10 flex flex-col gap-5 md:gap-8 relative z-10">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
           <div className="flex items-center gap-3 md:gap-3.5">
             <div className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-card border border-border shadow-sm overflow-hidden relative group shrink-0">
               <div className="absolute inset-0 bg-gradient-to-tr from-sky-500 via-primary to-rose-500 opacity-15 group-hover:opacity-25 transition-opacity duration-300" />
@@ -103,7 +103,7 @@ export const TodoDashboard: React.FC = () => {
                 <rect x="150" y="352" width="212" height="12" rx="6" fill="currentColor" opacity="0.6" />
               </svg>
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="text-xl md:text-2xl font-black tracking-tight text-foreground sm:text-3xl">
                 TASK HORIZON
               </h1>
@@ -136,40 +136,40 @@ export const TodoDashboard: React.FC = () => {
             }}
             className="w-full"
           >
-            <TabsList className="grid grid-cols-3 w-full group-data-horizontal/tabs:h-auto md:group-data-horizontal/tabs:h-14 bg-muted/50 border border-border p-1 rounded-2xl overflow-hidden">
+            <TabsList className="grid w-full grid-cols-3 !h-auto group-data-horizontal/tabs:!h-auto bg-muted/50 border border-border p-1 rounded-2xl overflow-hidden items-stretch">
               <TabsTrigger
                 value="short"
                 className={cn(
-                  "rounded-xl font-bold text-[11px] sm:text-xs md:text-sm h-auto min-h-[3.5rem] md:min-h-0 md:h-full py-2 md:py-0 px-1 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-0 overflow-hidden whitespace-normal",
-                  "data-active:bg-sky-500/15 data-active:text-sky-600 dark:data-active:text-sky-400"
+                  "rounded-xl font-bold text-[11px] sm:text-xs md:text-sm !h-auto self-stretch min-h-0 py-2 md:py-2.5 px-1 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-0 whitespace-normal",
+                  "hover:bg-sky-500/10 data-active:bg-sky-500/15 data-active:text-sky-600 dark:data-active:text-sky-400 data-active:shadow-none"
                 )}
               >
                 <Zap className="w-3.5 h-3.5 md:w-4 md:h-4 md:mr-2 shrink-0" />
-                <span className="leading-tight truncate max-w-full">Short</span>
+                <span className="leading-tight">Short</span>
                 <span className="hidden md:inline ml-1">(Daily)</span>
               </TabsTrigger>
               <TabsTrigger
                 value="medium"
                 className={cn(
-                  "rounded-xl font-bold text-[11px] sm:text-xs md:text-sm h-auto min-h-[3.5rem] md:min-h-0 md:h-full py-2 md:py-0 px-1 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-0 overflow-hidden whitespace-normal",
-                  "data-active:bg-primary/15 data-active:text-primary"
+                  "rounded-xl font-bold text-[11px] sm:text-xs md:text-sm !h-auto self-stretch min-h-0 py-2 md:py-2.5 px-1 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-0 whitespace-normal",
+                  "hover:bg-primary/10 data-active:bg-primary/15 data-active:text-primary data-active:shadow-none"
                 )}
               >
                 <Layers className="w-3.5 h-3.5 md:w-4 md:h-4 md:mr-2 shrink-0" />
-                <span className="leading-tight truncate max-w-full">Medium</span>
+                <span className="leading-tight">Medium</span>
                 <span className="hidden md:inline ml-1">(Weekly)</span>
               </TabsTrigger>
               <TabsTrigger
                 value="long"
                 className={cn(
-                  "rounded-xl font-bold text-[11px] sm:text-xs md:text-sm h-auto min-h-[3.5rem] md:min-h-0 md:h-full py-2 md:py-0 px-1 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-0 overflow-hidden whitespace-normal",
-                  "data-active:bg-rose-500/15 data-active:text-rose-600 dark:data-active:text-pink-400"
+                  "rounded-xl font-bold text-[11px] sm:text-xs md:text-sm !h-auto self-stretch min-h-0 py-2 md:py-2.5 px-1 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-0 whitespace-normal",
+                  "hover:bg-rose-500/10 data-active:bg-rose-500/15 data-active:text-rose-600 dark:data-active:text-pink-400 data-active:shadow-none"
                 )}
               >
                 <Target className="w-3.5 h-3.5 md:w-4 md:h-4 md:mr-2 shrink-0" />
-                <span className="leading-tight truncate max-w-full">
-                  <span className="sm:hidden">Long</span>
-                  <span className="hidden sm:inline">Long Term</span>
+                <span className="leading-tight">
+                  <span className="md:hidden">Long</span>
+                  <span className="hidden md:inline">Long Term</span>
                 </span>
               </TabsTrigger>
             </TabsList>
@@ -178,9 +178,9 @@ export const TodoDashboard: React.FC = () => {
           <TaskForm activeCategory={activeTab} />
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 md:gap-4">
           <div className="flex items-center justify-between gap-2 py-1.5 border-b border-border overflow-x-auto no-scrollbar">
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
               {[
                 { type: "all", label: "All" },
                 { type: "active", label: "Active" },
@@ -190,7 +190,7 @@ export const TodoDashboard: React.FC = () => {
                   key={btn.type}
                   onClick={() => setFilter(btn.type as FilterType)}
                   className={cn(
-                    "px-3 md:px-3.5 py-1.5 text-[11px] md:text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer",
+                    "px-2.5 sm:px-3.5 py-1.5 text-[11px] md:text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer",
                     filter === btn.type
                       ? "bg-muted text-primary border border-border shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
@@ -215,7 +215,7 @@ export const TodoDashboard: React.FC = () => {
             )}
           </div>
 
-          <div className="flex flex-col gap-3 min-h-[250px]">
+          <div className="flex flex-col gap-2.5 sm:gap-3 min-h-[200px] sm:min-h-[250px]">
             <AnimatePresence mode="popLayout" initial={false}>
               {filteredTasks.length > 0 ? (
                 filteredTasks.map((task) => (
@@ -227,9 +227,9 @@ export const TodoDashboard: React.FC = () => {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.3 }}
-                  className="flex flex-col items-center justify-center text-center p-8 border border-dashed border-border rounded-3xl bg-muted/30 min-h-[240px]"
+                  className="flex flex-col items-center justify-center text-center p-6 sm:p-8 border border-dashed border-border rounded-2xl sm:rounded-3xl bg-muted/30 min-h-[200px] sm:min-h-[240px]"
                 >
-                  <div className="flex p-4 rounded-2xl bg-card border border-border shadow-sm">
+                  <div className="flex p-3 sm:p-4 rounded-2xl bg-card border border-border shadow-sm">
                     {filter === "all" ? (
                       emptyMsg.icon
                     ) : (
@@ -256,7 +256,7 @@ export const TodoDashboard: React.FC = () => {
           </div>
         </div>
 
-        <footer className="mt-8 p-4 rounded-2xl bg-muted/40 border border-border flex items-start gap-3 text-xs text-muted-foreground select-none">
+        <footer className="mt-6 sm:mt-8 p-3.5 sm:p-4 rounded-2xl bg-muted/40 border border-border flex items-start gap-3 text-xs text-muted-foreground select-none">
           <Info className="w-4 h-4 text-primary/70 mt-0.5 flex-shrink-0" />
           <p className="leading-relaxed font-medium">
             <strong className="text-foreground">Pro Tip:</strong> Double-click a task&apos;s title to edit it instantly. Use the tabs above to divide your focus across short (daily), medium (weekly milestones), and long-term goals. Your list is kept local and stays safe on this device.

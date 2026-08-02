@@ -31,10 +31,10 @@ export const TaskStats: React.FC = () => {
   const longStats = getCategoryStats("long");
 
   return (
-    <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 p-5 rounded-3xl bg-muted/40 border border-border">
-      <div className="flex items-center gap-4 col-span-1 md:col-span-3 pb-3 border-b border-border">
-        <div className="relative flex items-center justify-center w-14 h-14 rounded-full bg-card border border-border">
-          <svg className="w-12 h-12 transform -rotate-90">
+    <div className="w-full grid grid-cols-3 md:grid-cols-3 gap-2 sm:gap-3 md:gap-4 p-3.5 sm:p-5 rounded-2xl md:rounded-3xl bg-muted/40 border border-border">
+      <div className="flex items-center gap-3 sm:gap-4 col-span-3 pb-2.5 sm:pb-3 border-b border-border">
+        <div className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-card border border-border shrink-0">
+          <svg className="w-10 h-10 sm:w-12 sm:h-12 transform -rotate-90" viewBox="0 0 48 48">
             <circle
               cx="24"
               cy="24"
@@ -55,13 +55,13 @@ export const TaskStats: React.FC = () => {
               strokeLinecap="round"
             />
           </svg>
-          <span className="absolute text-xs font-mono font-bold text-foreground">
+          <span className="absolute text-[10px] sm:text-xs font-mono font-bold text-foreground">
             {progressPercentage}%
           </span>
         </div>
-        <div>
+        <div className="min-w-0">
           <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-            <TrendingUp className="w-4 h-4 text-primary" />
+            <TrendingUp className="w-4 h-4 text-primary shrink-0" />
             Overall Completion
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -72,31 +72,37 @@ export const TaskStats: React.FC = () => {
 
       {[
         {
-          label: "Daily / Short-term",
+          label: "Daily",
+          labelFull: "Daily / Short-term",
           stats: shortStats,
           color: "from-sky-400 to-sky-600",
           textColor: "text-sky-600 dark:text-sky-400",
         },
         {
-          label: "Weekly / Medium-term",
+          label: "Weekly",
+          labelFull: "Weekly / Medium-term",
           stats: mediumStats,
           color: "from-primary to-primary/70",
           textColor: "text-primary",
         },
         {
-          label: "Long-term Focus",
+          label: "Long",
+          labelFull: "Long-term Focus",
           stats: longStats,
           color: "from-rose-400 to-rose-600",
           textColor: "text-rose-600 dark:text-pink-400",
         },
       ].map((cat) => (
         <div
-          key={cat.label}
-          className="flex flex-col gap-2 p-3.5 rounded-2xl bg-card border border-border"
+          key={cat.labelFull}
+          className="flex flex-col gap-1.5 sm:gap-2 p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-card border border-border min-w-0"
         >
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-foreground/80">{cat.label}</span>
-            <span className={cn("font-mono font-bold", cat.textColor)}>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-[10px] sm:text-xs gap-0.5 sm:gap-2">
+            <span className="font-semibold text-foreground/80 truncate">
+              <span className="md:hidden">{cat.label}</span>
+              <span className="hidden md:inline">{cat.labelFull}</span>
+            </span>
+            <span className={cn("font-mono font-bold shrink-0", cat.textColor)}>
               {cat.stats.completed}/{cat.stats.total}
             </span>
           </div>

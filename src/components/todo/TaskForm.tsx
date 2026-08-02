@@ -45,11 +45,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
   const getPlaceholder = () => {
     switch (selectedCategory) {
       case "short":
-        return "Add a daily task...";
+        return "Add a short-term / daily task... (e.g. Read 10 pages)";
       case "medium":
-        return "Add a weekly task...";
+        return "Add a medium-term / weekly task... (e.g. Complete project proposal)";
       case "long":
-        return "Add a long-term goal...";
+        return "Add a long-term goal... (e.g. Learn a new language)";
     }
   };
 
