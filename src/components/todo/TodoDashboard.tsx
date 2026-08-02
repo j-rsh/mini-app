@@ -1,7 +1,23 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  arrayMove,
+} from "@dnd-kit/sortable";
 import {
   Sparkles,
   CalendarDays,
@@ -12,7 +28,13 @@ import {
   Layers,
   Trash2,
 } from "lucide-react";
-import { useTaskStore, TaskCategory } from "@/store/useTaskStore";
+import {
+  useTaskStore,
+  TaskCategory,
+  TaskPriority,
+  PRIORITY_RANK,
+  Task,
+} from "@/store/useTaskStore";
 import { TaskForm } from "@/components/todo/TaskForm";
 import { TaskItem } from "@/components/todo/TaskItem";
 import { TaskStats } from "@/components/todo/TaskStats";
@@ -23,6 +45,37 @@ import { cn } from "@/lib/utils";
 
 type FilterType = "all" | "active" | "completed";
 
+function sortTasks(tasks: Task[]): Task[] {
+  return [...tasks].sort((a, b) => {
+    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+    const aPriority = a.priority ?? "medium";
+    const bPriority = b.priority ?? "medium";
+    const priorityDiff = PRIORITY_RANK[aPriority] - PRIORITY_RANK[bPriority];
+    if (priorityDiff !== 0) return priorityDiff;
+    return (a.order ?? 0) - (b.order ?? 0);
+  });
+}
+
+function inferPriority(
+  reordered: Task[],
+  newIndex: number,
+  oldIndex: number,
+  fallback: TaskPriority
+): TaskPriority {
+  const above = reordered[newIndex - 1];
+  const below = reordered[newIndex + 1];
+
+  if (above && below && above.priority === below.priority) {
+    return above.priority;
+  }
+  if (!above && below) return below.priority;
+  if (above && !below) return above.priority;
+  if (above && below) {
+    return newIndex < oldIndex ? below.priority : above.priority;
+  }
+  return fallback;
+}
+
 export const TodoDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TaskCategory>("short");
   const [filter, setFilter] = useState<FilterType>("all");
@@ -31,11 +84,33 @@ export const TodoDashboard: React.FC = () => {
   const tasks = useTaskStore((state) => state.tasks);
   const hydrated = useTaskStore((state) => state.hydrated);
   const clearCompleted = useTaskStore((state) => state.clearCompleted);
+  const reorderTasks = useTaskStore((state) => state.reorderTasks);
+  const setPriority = useTaskStore((state) => state.setPriority);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 180, tolerance: 6 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsClient(true);
   }, []);
+
+  const filteredTasks = useMemo(() => {
+    const list = tasks.filter((task) => {
+      if (task.category !== activeTab) return false;
+      if (filter === "active") return !task.completed;
+      if (filter === "completed") return task.completed;
+      return true;
+    });
+    return sortTasks(list);
+  }, [tasks, activeTab, filter]);
 
   if (!isClient || !hydrated) {
     return (
@@ -52,15 +127,34 @@ export const TodoDashboard: React.FC = () => {
     );
   }
 
-  const filteredTasks = tasks.filter((task) => {
-    if (task.category !== activeTab) return false;
-    if (filter === "active") return !task.completed;
-    if (filter === "completed") return task.completed;
-    return true;
-  });
-
   const activeCategoryTasks = tasks.filter((t) => t.category === activeTab);
   const completedCount = activeCategoryTasks.filter((t) => t.completed).length;
+  const canDrag = filter !== "completed";
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = filteredTasks.findIndex((t) => t.id === active.id);
+    const newIndex = filteredTasks.findIndex((t) => t.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+
+    const movedTask = filteredTasks[oldIndex];
+    if (movedTask.completed) return;
+
+    const reordered = arrayMove(filteredTasks, oldIndex, newIndex);
+    const newPriority = inferPriority(
+      reordered,
+      newIndex,
+      oldIndex,
+      movedTask.priority
+    );
+
+    reorderTasks(reordered.map((t) => t.id));
+    if (newPriority !== movedTask.priority) {
+      setPriority(movedTask.id, newPriority);
+    }
+  };
 
   const getEmptyMessage = () => {
     switch (activeTab) {
@@ -216,50 +310,64 @@ export const TodoDashboard: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-2.5 sm:gap-3 min-h-[200px] sm:min-h-[250px]">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {filteredTasks.length > 0 ? (
-                filteredTasks.map((task) => (
-                  <TaskItem key={task.id} task={task} />
-                ))
-              ) : (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col items-center justify-center text-center p-6 sm:p-8 border border-dashed border-border rounded-2xl sm:rounded-3xl bg-muted/30 min-h-[200px] sm:min-h-[240px]"
+            {filteredTasks.length > 0 ? (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={filteredTasks.map((t) => t.id)}
+                  strategy={verticalListSortingStrategy}
                 >
-                  <div className="flex p-3 sm:p-4 rounded-2xl bg-card border border-border shadow-sm">
-                    {filter === "all" ? (
-                      emptyMsg.icon
-                    ) : (
-                      <Inbox className="w-10 h-10 text-muted-foreground" />
-                    )}
-                  </div>
-                  <h3 className="text-base font-bold text-foreground mt-4">
-                    {filter === "all"
-                      ? emptyMsg.title
-                      : filter === "active"
-                      ? "No active tasks"
-                      : "No completed tasks"}
-                  </h3>
-                  <p className="text-sm text-muted-foreground max-w-sm mt-1.5 leading-relaxed font-medium">
-                    {filter === "all"
-                      ? emptyMsg.desc
-                      : filter === "active"
-                      ? "You've crushed all the tasks here! Outstanding job."
-                      : "Completed tasks will show up here once you check them off."}
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {filteredTasks.map((task) => (
+                      <TaskItem
+                        key={task.id}
+                        task={task}
+                        dragDisabled={!canDrag || task.completed}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </SortableContext>
+              </DndContext>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+                className="flex flex-col items-center justify-center text-center p-6 sm:p-8 border border-dashed border-border rounded-2xl sm:rounded-3xl bg-muted/30 min-h-[200px] sm:min-h-[240px]"
+              >
+                <div className="flex p-3 sm:p-4 rounded-2xl bg-card border border-border shadow-sm">
+                  {filter === "all" ? (
+                    emptyMsg.icon
+                  ) : (
+                    <Inbox className="w-10 h-10 text-muted-foreground" />
+                  )}
+                </div>
+                <h3 className="text-base font-bold text-foreground mt-4">
+                  {filter === "all"
+                    ? emptyMsg.title
+                    : filter === "active"
+                    ? "No active tasks"
+                    : "No completed tasks"}
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-sm mt-1.5 leading-relaxed font-medium">
+                  {filter === "all"
+                    ? emptyMsg.desc
+                    : filter === "active"
+                    ? "You've crushed all the tasks here! Outstanding job."
+                    : "Completed tasks will show up here once you check them off."}
+                </p>
+              </motion.div>
+            )}
           </div>
         </div>
 
         <footer className="mt-6 sm:mt-8 p-3.5 sm:p-4 rounded-2xl bg-muted/40 border border-border flex items-start gap-3 text-xs text-muted-foreground select-none">
           <Info className="w-4 h-4 text-primary/70 mt-0.5 flex-shrink-0" />
           <p className="leading-relaxed font-medium">
-            <strong className="text-foreground">Pro Tip:</strong> Double-click a task&apos;s title to edit it instantly. Use the tabs above to divide your focus across short (daily), medium (weekly milestones), and long-term goals. Your list is kept local and stays safe on this device.
+            <strong className="text-foreground">Pro Tip:</strong> Drag the grip handle to reorder tasks. Click the priority badge on the right and choose High, Medium, or Low. Double-click a title to edit it. Your list stays local on this device.
           </p>
         </footer>
       </main>

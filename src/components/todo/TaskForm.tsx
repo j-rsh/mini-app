@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Plus, Keyboard } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { TaskCategory, useTaskStore } from "@/store/useTaskStore";
+import { TaskCategory, TaskPriority, useTaskStore } from "@/store/useTaskStore";
 
 interface TaskFormProps {
   activeCategory: TaskCategory;
@@ -13,6 +13,7 @@ interface TaskFormProps {
 export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
   const [title, setTitle] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<TaskCategory>(activeCategory);
+  const [selectedPriority, setSelectedPriority] = useState<TaskPriority>("medium");
   const addTask = useTaskStore((state) => state.addTask);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -37,7 +38,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
     e.preventDefault();
     if (!title.trim()) return;
 
-    addTask(title, selectedCategory);
+    addTask(title, selectedCategory, selectedPriority);
     setTitle("");
     inputRef.current?.focus();
   };
@@ -56,15 +57,27 @@ export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
   return (
     <form onSubmit={handleSubmit} className="relative group w-full">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
-        <select
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value as TaskCategory)}
-          className="h-12 sm:h-14 w-full sm:w-32 bg-card border border-border text-foreground text-sm sm:text-xs rounded-xl sm:rounded-2xl px-3 outline-none focus:ring-1 focus:ring-primary/50 appearance-none cursor-pointer shrink-0"
-        >
-          <option value="short">Short Term</option>
-          <option value="medium">Medium Term</option>
-          <option value="long">Long Term</option>
-        </select>
+        <div className="flex gap-2 sm:contents">
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value as TaskCategory)}
+            className="h-12 sm:h-14 flex-1 sm:flex-none sm:w-32 bg-card border border-border text-foreground text-sm sm:text-xs rounded-xl sm:rounded-2xl px-3 outline-none focus:ring-1 focus:ring-primary/50 appearance-none cursor-pointer shrink-0"
+          >
+            <option value="short">Short Term</option>
+            <option value="medium">Medium Term</option>
+            <option value="long">Long Term</option>
+          </select>
+          <select
+            value={selectedPriority}
+            onChange={(e) => setSelectedPriority(e.target.value as TaskPriority)}
+            className="h-12 sm:h-14 flex-1 sm:flex-none sm:w-28 bg-card border border-border text-foreground text-sm sm:text-xs rounded-xl sm:rounded-2xl px-3 outline-none focus:ring-1 focus:ring-primary/50 appearance-none cursor-pointer shrink-0"
+            title="Task priority"
+          >
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
         <div className="relative flex-1">
           <Input
             ref={inputRef}
