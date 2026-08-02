@@ -4,16 +4,27 @@ import React, { useState, useRef, useEffect } from "react";
 import { Plus, Keyboard } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { TaskCategory, TaskPriority, useTaskStore } from "@/store/useTaskStore";
+import {
+  TaskArea,
+  TaskCategory,
+  TaskPriority,
+  useTaskStore,
+} from "@/store/useTaskStore";
 
 interface TaskFormProps {
   activeCategory: TaskCategory;
+  activeArea: TaskArea;
 }
 
-export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
+export const TaskForm: React.FC<TaskFormProps> = ({
+  activeCategory,
+  activeArea,
+}) => {
   const [title, setTitle] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<TaskCategory>(activeCategory);
-  const [selectedPriority, setSelectedPriority] = useState<TaskPriority>("medium");
+  const [selectedCategory, setSelectedCategory] =
+    useState<TaskCategory>(activeCategory);
+  const [selectedPriority, setSelectedPriority] =
+    useState<TaskPriority>("medium");
   const addTask = useTaskStore((state) => state.addTask);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -38,19 +49,30 @@ export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
     e.preventDefault();
     if (!title.trim()) return;
 
-    addTask(title, selectedCategory, selectedPriority);
+    addTask(title, selectedCategory, selectedPriority, activeArea);
     setTitle("");
     inputRef.current?.focus();
   };
 
   const getPlaceholder = () => {
+    const areaHint = activeArea === "work" ? "work" : "life";
     switch (selectedCategory) {
       case "short":
-        return "Add a short-term / daily task... (e.g. Read 10 pages)";
+        return `Add a daily ${areaHint} task... (e.g. ${
+          activeArea === "work" ? "Reply to emails" : "Read 10 pages"
+        })`;
       case "medium":
-        return "Add a medium-term / weekly task... (e.g. Complete project proposal)";
+        return `Add a weekly ${areaHint} task... (e.g. ${
+          activeArea === "work"
+            ? "Finish project proposal"
+            : "Plan weekend trip"
+        })`;
       case "long":
-        return "Add a long-term goal... (e.g. Learn a new language)";
+        return `Add a long-term ${areaHint} goal... (e.g. ${
+          activeArea === "work"
+            ? "Get a promotion"
+            : "Learn a new language"
+        })`;
     }
   };
 
@@ -60,7 +82,9 @@ export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
         <div className="flex gap-2 sm:contents">
           <select
             value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value as TaskCategory)}
+            onChange={(e) =>
+              setSelectedCategory(e.target.value as TaskCategory)
+            }
             className="h-12 sm:h-14 flex-1 sm:flex-none sm:w-32 bg-card border border-border text-foreground text-sm sm:text-xs rounded-xl sm:rounded-2xl px-3 outline-none focus:ring-1 focus:ring-primary/50 appearance-none cursor-pointer shrink-0"
           >
             <option value="short">Short Term</option>
@@ -69,7 +93,9 @@ export const TaskForm: React.FC<TaskFormProps> = ({ activeCategory }) => {
           </select>
           <select
             value={selectedPriority}
-            onChange={(e) => setSelectedPriority(e.target.value as TaskPriority)}
+            onChange={(e) =>
+              setSelectedPriority(e.target.value as TaskPriority)
+            }
             className="h-12 sm:h-14 flex-1 sm:flex-none sm:w-28 bg-card border border-border text-foreground text-sm sm:text-xs rounded-xl sm:rounded-2xl px-3 outline-none focus:ring-1 focus:ring-primary/50 appearance-none cursor-pointer shrink-0"
             title="Task priority"
           >

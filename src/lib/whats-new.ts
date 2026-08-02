@@ -7,10 +7,10 @@ export const WHATS_NEW = {
   id: process.env.NEXT_PUBLIC_APP_VERSION ?? "1",
   title: "What's new",
   highlights: [
+    "Work & Life areas",
     "Task priority",
     "Drag & drop to reorder tasks",
     "Done tasks change color",
-    "Light & dark theme",
   ],
 } as const;
 

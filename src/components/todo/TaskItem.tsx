@@ -4,11 +4,20 @@ import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Trash2, Edit2, Check, Clock, ArrowRightLeft, GripVertical } from "lucide-react";
+import {
+  Trash2,
+  Edit2,
+  Check,
+  Clock,
+  ArrowRightLeft,
+  GripVertical,
+  Briefcase,
+  Home,
+} from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Task, useTaskStore } from "@/store/useTaskStore";
+import { Task, TaskArea, useTaskStore } from "@/store/useTaskStore";
 import { PriorityBadge } from "@/components/todo/PriorityBadge";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +35,11 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, dragDisabled = false }
   const deleteTask = useTaskStore((state) => state.deleteTask);
   const editTask = useTaskStore((state) => state.editTask);
   const moveTask = useTaskStore((state) => state.moveTask);
+  const setArea = useTaskStore((state) => state.setArea);
   const setPriority = useTaskStore((state) => state.setPriority);
+
+  const area = task.area ?? "life";
+  const otherArea: TaskArea = area === "work" ? "life" : "work";
 
   const {
     attributes,
@@ -177,12 +190,30 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, dragDisabled = false }
         <div className="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
           {!task.completed && !isEditing && (
             <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setArea(task.id, otherArea)}
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-muted"
+                title={`Move to ${otherArea === "work" ? "Work" : "Life"}`}
+              >
+                {otherArea === "work" ? (
+                  <Briefcase className="w-3.5 h-3.5" />
+                ) : (
+                  <Home className="w-3.5 h-3.5" />
+                )}
+              </Button>
               <div className="relative group/move">
                 <select
                   value={task.category}
-                  onChange={(e) => moveTask(task.id, e.target.value as "short" | "medium" | "long")}
+                  onChange={(e) =>
+                    moveTask(
+                      task.id,
+                      e.target.value as "short" | "medium" | "long"
+                    )
+                  }
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                  title="Move task"
+                  title="Move horizon"
                 >
                   <option value="short">Short Term</option>
                   <option value="medium">Medium Term</option>

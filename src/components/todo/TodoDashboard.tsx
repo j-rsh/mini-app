@@ -27,9 +27,12 @@ import {
   Info,
   Layers,
   Trash2,
+  Briefcase,
+  Home,
 } from "lucide-react";
 import {
   useTaskStore,
+  TaskArea,
   TaskCategory,
   TaskPriority,
   PRIORITY_RANK,
@@ -77,6 +80,7 @@ function inferPriority(
 }
 
 export const TodoDashboard: React.FC = () => {
+  const [activeArea, setActiveArea] = useState<TaskArea>("life");
   const [activeTab, setActiveTab] = useState<TaskCategory>("short");
   const [filter, setFilter] = useState<FilterType>("all");
   const [isClient, setIsClient] = useState(false);
@@ -104,13 +108,14 @@ export const TodoDashboard: React.FC = () => {
 
   const filteredTasks = useMemo(() => {
     const list = tasks.filter((task) => {
+      if (task.area !== activeArea) return false;
       if (task.category !== activeTab) return false;
       if (filter === "active") return !task.completed;
       if (filter === "completed") return task.completed;
       return true;
     });
     return sortTasks(list);
-  }, [tasks, activeTab, filter]);
+  }, [tasks, activeArea, activeTab, filter]);
 
   if (!isClient || !hydrated) {
     return (
@@ -127,9 +132,14 @@ export const TodoDashboard: React.FC = () => {
     );
   }
 
-  const activeCategoryTasks = tasks.filter((t) => t.category === activeTab);
+  const activeCategoryTasks = tasks.filter(
+    (t) => t.category === activeTab && t.area === activeArea
+  );
   const completedCount = activeCategoryTasks.filter((t) => t.completed).length;
   const canDrag = filter !== "completed";
+
+  const workCount = tasks.filter((t) => t.area === "work" && !t.completed).length;
+  const lifeCount = tasks.filter((t) => t.area === "life" && !t.completed).length;
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -157,23 +167,30 @@ export const TodoDashboard: React.FC = () => {
   };
 
   const getEmptyMessage = () => {
+    const isWork = activeArea === "work";
     switch (activeTab) {
       case "short":
         return {
-          title: "Your day is clear!",
-          desc: "Create short-term, bite-sized tasks to tackle today. Every step counts.",
+          title: isWork ? "No work for today" : "Your day is clear!",
+          desc: isWork
+            ? "Add short work tasks for today — meetings, emails, or small deliverables."
+            : "Create short-term, bite-sized tasks to tackle today. Every step counts.",
           icon: <Sparkles className="w-10 h-10 text-sky-500 dark:text-sky-400" />,
         };
       case "medium":
         return {
-          title: "No weekly tasks set",
-          desc: "Plan your milestones for this week. Great for projects and recurring routines.",
+          title: isWork ? "No weekly work goals" : "No weekly tasks set",
+          desc: isWork
+            ? "Plan this week's work milestones — projects, reviews, and deadlines."
+            : "Plan your milestones for this week. Great for projects and recurring routines.",
           icon: <CalendarDays className="w-10 h-10 text-primary" />,
         };
       case "long":
         return {
-          title: "Horizon of goals is empty",
-          desc: "Set big picture dreams, habits, or multi-month goals here. Start sketching your future.",
+          title: isWork ? "No long-term work goals" : "Horizon of goals is empty",
+          desc: isWork
+            ? "Set career goals, skills to learn, or big work projects here."
+            : "Set big picture dreams, habits, or multi-month goals here. Start sketching your future.",
           icon: <Target className="w-10 h-10 text-rose-500 dark:text-pink-400" />,
         };
     }
@@ -202,7 +219,7 @@ export const TodoDashboard: React.FC = () => {
                 TASK HORIZON
               </h1>
               <p className="text-[10px] md:text-xs text-muted-foreground font-medium tracking-wide">
-                PERSISTENT &middot; OFFLINE &middot; THREE HORIZONS
+                PERSISTENT &middot; OFFLINE &middot; WORK &amp; LIFE
               </p>
             </div>
           </div>
@@ -219,9 +236,64 @@ export const TodoDashboard: React.FC = () => {
           </div>
         </header>
 
-        <TaskStats />
+        <TaskStats area={activeArea} />
 
         <div className="flex flex-col gap-3 md:gap-4">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-muted/50 border border-border">
+            {(
+              [
+                {
+                  value: "life" as const,
+                  label: "Life",
+                  icon: Home,
+                  count: lifeCount,
+                  activeClass:
+                    "bg-card text-emerald-700 dark:text-emerald-400 shadow-sm border-border",
+                },
+                {
+                  value: "work" as const,
+                  label: "Work",
+                  icon: Briefcase,
+                  count: workCount,
+                  activeClass:
+                    "bg-card text-amber-700 dark:text-amber-400 shadow-sm border-border",
+                },
+              ] as const
+            ).map((area) => {
+              const Icon = area.icon;
+              const isActive = activeArea === area.value;
+              return (
+                <button
+                  key={area.value}
+                  type="button"
+                  onClick={() => {
+                    setActiveArea(area.value);
+                    setFilter("all");
+                  }}
+                  className={cn(
+                    "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer border",
+                    isActive
+                      ? area.activeClass
+                      : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                  )}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{area.label}</span>
+                  {area.count > 0 && (
+                    <span
+                      className={cn(
+                        "ml-0.5 min-w-5 h-5 px-1.5 rounded-md text-[10px] font-mono font-bold flex items-center justify-center",
+                        isActive ? "bg-muted text-foreground" : "bg-muted/80"
+                      )}
+                    >
+                      {area.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
           <Tabs
             value={activeTab}
             onValueChange={(val) => {
@@ -269,7 +341,7 @@ export const TodoDashboard: React.FC = () => {
             </TabsList>
           </Tabs>
 
-          <TaskForm activeCategory={activeTab} />
+          <TaskForm activeCategory={activeTab} activeArea={activeArea} />
         </div>
 
         <div className="flex flex-col gap-3 md:gap-4">
@@ -299,7 +371,7 @@ export const TodoDashboard: React.FC = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => clearCompleted(activeTab)}
+                onClick={() => clearCompleted(activeTab, activeArea)}
                 className="text-[11px] md:text-xs text-destructive hover:text-destructive hover:bg-destructive/10 font-bold px-2 md:px-3 h-8 rounded-lg cursor-pointer shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5 mr-1" />
@@ -367,7 +439,7 @@ export const TodoDashboard: React.FC = () => {
         <footer className="mt-6 sm:mt-8 p-3.5 sm:p-4 rounded-2xl bg-muted/40 border border-border flex items-start gap-3 text-xs text-muted-foreground select-none">
           <Info className="w-4 h-4 text-primary/70 mt-0.5 flex-shrink-0" />
           <p className="leading-relaxed font-medium">
-            <strong className="text-foreground">Pro Tip:</strong> Drag the grip handle to reorder tasks. Click the priority badge on the right and choose High, Medium, or Low. Double-click a title to edit it. Your list stays local on this device.
+            <strong className="text-foreground">Pro Tip:</strong> Switch between Life and Work at the top. Drag the grip handle to reorder tasks. Use the briefcase or home icon to move a task between areas. Your list stays local on this device.
           </p>
         </footer>
       </main>
