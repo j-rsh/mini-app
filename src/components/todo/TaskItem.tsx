@@ -73,8 +73,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
       className={cn(
-        "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-card border border-border hover:bg-muted/40 transition-all duration-300 group shadow-sm",
-        task.completed && "opacity-70"
+        "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-2xl border transition-all duration-300 group shadow-sm",
+        task.completed
+          ? "bg-emerald-500/8 border-emerald-500/25 hover:bg-emerald-500/12 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:hover:bg-emerald-500/15"
+          : "bg-card border-border hover:bg-muted/40"
       )}
     >
       <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 w-full sm:flex-1 min-w-0">
@@ -83,7 +85,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
             checked={task.completed}
             onCheckedChange={() => toggleTask(task.id)}
             className={cn(
-              "w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg border-2 border-border data-[state=checked]:bg-primary data-[state=checked]:border-transparent transition-all duration-300",
+              "w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg border-2 border-border data-[state=checked]:bg-emerald-600 data-[state=checked]:border-transparent dark:data-[state=checked]:bg-emerald-500 transition-all duration-300",
               "hover:border-primary/50 focus-visible:ring-primary/30"
             )}
           />
@@ -106,7 +108,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
               onDoubleClick={() => !task.completed && setIsEditing(true)}
               className={cn(
                 "block text-sm sm:text-base font-medium text-foreground truncate cursor-pointer transition-all duration-300 select-none",
-                task.completed && "text-muted-foreground line-through decoration-border"
+                task.completed &&
+                  "text-muted-foreground line-through decoration-foreground/55 decoration-2"
               )}
             >
               {task.title}
